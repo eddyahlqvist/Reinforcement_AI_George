@@ -1,8 +1,10 @@
 // sketch.js
 
-const TEST_MODE = true;
+const TEST_MODE = false;
 const CANVAS_WIDTH = 600;
 const CANVAS_HEIGHT = 640;
+const STEP_LIMIT = 8000;
+const EPISODE_LIMIT = 1000;
 
 let environment, ui, agent;
 
@@ -19,7 +21,19 @@ function setup() {
 
 function draw() {
   // Update simulation
-  if (!agent.isTerminated) {
+
+  if (agent.isTerminated || agent.isTruncated) {
+    agent.statusLog();
+    if (agent.episode === EPISODE_LIMIT) {
+      noLoop();
+    } else {
+      agent.reset(
+        environment.walkableAreaCenter,
+        environment.walkableAreaCenter
+      );
+      background(180);
+    }
+  } else {
     const previousDistance = agent.distanceTo(
       environment.exitX,
       environment.exitY
@@ -37,11 +51,11 @@ function draw() {
 
     if (environment.checkExitCollision(agent)) {
       agent.isTerminated = true;
-      agent.statusLog();
     } else if (environment.checkWallCollision(agent)) {
       agent.hasFailed = true;
       agent.isTerminated = true;
-      agent.statusLog();
+    } else if (agent.stepCounter >= STEP_LIMIT) {
+      agent.isTruncated = true;
     }
   }
 
@@ -51,7 +65,7 @@ function draw() {
   ui.displayInfoBar(agent.score, agent.episode);
 
   // Render agent
-  if (!agent.isTerminated) {
+  if (!agent.isTerminated && !agent.isTruncated) {
     agent.display();
   }
 }

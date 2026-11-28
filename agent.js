@@ -9,8 +9,10 @@ class Agent {
     this.speed = 5;
     this.hasFailed = false;
     this.isTerminated = false;
+    this.isTruncated = false;
     this.score = 0;
     this.episode = 1;
+    this.stepCounter = 0;
   }
 
   distanceTo(x, y) {
@@ -40,6 +42,7 @@ class Agent {
           this.x += this.speed;
           break;
       }
+      this.stepCounter++;
     }
   }
 
@@ -50,8 +53,35 @@ class Agent {
     pop();
   }
 
+  reset(resetX, resetY) {
+    this.x = resetX;
+    this.y = resetY;
+    this.score = 0;
+    this.hasFailed = false;
+    this.isTerminated = false;
+    this.isTruncated = false;
+    this.episode++;
+    this.stepCounter = 0;
+  }
+
   statusLog() {
-    console.log("agent.hasFailed: " + this.hasFailed);
-    console.log("agent.isTerminated: " + this.isTerminated);
+    let status;
+    if (this.hasFailed) {
+      status = "Failure";
+    } else if (this.isTruncated) {
+      status = "Truncated";
+    } else {
+      status = "Success";
+    }
+    console.log(
+      "Episode",
+      this.episode,
+      "|",
+      status,
+      "| Steps:",
+      this.stepCounter,
+      "| Score:",
+      this.score.toFixed(1)
+    );
   }
 }

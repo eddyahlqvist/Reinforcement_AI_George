@@ -2,6 +2,7 @@
 
 class Agent {
   constructor(x, y) {
+    this.qTable = new Map();
     this.x = x;
     this.y = y;
     this.d = 8;
@@ -19,16 +20,39 @@ class Agent {
     return dist(this.x, this.y, x, y);
   }
 
-  update() {
+  selectAction(state) {
+    return floor(random(4));
+  }
+
+  learn(currentState, action, reward, nextState) {
+    const discountFactor = 0.9;
+    const learningRate = 0.1;
+
+    const currentQValues = this.getQValues(currentState);
+    const oldQ = currentQValues[action];
+
+    let bestNextQ = 0;
+
+    if (!this.isTerminated) {
+      const nextQValues = this.getQValues(nextState);
+      bestNextQ = Math.max(...nextQValues);
+    }
+
+    const target = reward + discountFactor * bestNextQ;
+    const error = target - oldQ;
+    const newQ = oldQ + learningRate * error;
+
+    currentQValues[action] = newQ;
+  }
+
+  update(action) {
     if (TEST_MODE) {
       if (mouseIsPressed) {
         this.x = mouseX;
         this.y = mouseY;
       }
     } else {
-      const direction = floor(random(4));
-
-      switch (direction) {
+      switch (action) {
         case 0:
           this.y -= this.speed;
           break;
@@ -51,6 +75,17 @@ class Agent {
     fill(0);
     circle(this.x, this.y, this.d);
     pop();
+  }
+
+  getState() {
+    return `${this.x},${this.y}`;
+  }
+
+  getQValues(state) {
+    if (!this.qTable.has(state)) {
+      this.qTable.set(state, [0, 0, 0, 0]);
+    }
+    return this.qTable.get(state);
   }
 
   reset(resetX, resetY) {

@@ -39,14 +39,19 @@ function draw() {
       environment.exitY
     );
 
-    agent.update();
+    const currentState = agent.getState();
+    const action = agent.selectAction(currentState);
+    // agent.getQValues(currentState);
+    agent.update(action);
+    const nextState = agent.getState();
+    // console.log(currentState, action, nextState);
 
     const currentDistance = agent.distanceTo(
       environment.exitX,
       environment.exitY
     );
     const reward = previousDistance - currentDistance;
-
+    
     agent.score += reward;
 
     if (environment.checkExitCollision(agent)) {
@@ -56,6 +61,10 @@ function draw() {
       agent.isTerminated = true;
     } else if (agent.stepCounter >= STEP_LIMIT) {
       agent.isTruncated = true;
+    }
+    
+    if (!TEST_MODE) {
+    agent.learn(currentState, action, reward, nextState);
     }
   }
 

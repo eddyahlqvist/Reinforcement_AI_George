@@ -6,8 +6,9 @@ class Environment {
     this.borderOffset = 10;
     this.walkableAreaSize = CANVAS_WIDTH - this.borderOffset * 2;
     this.walkableAreaCenter = this.walkableAreaSize / 2 + this.borderOffset;
-    this.exitDiameter = 15;    
-    this.exitX = CANVAS_WIDTH - this.borderOffset - this.exitDiameter / 2 - exitMargin;
+    this.exitDiameter = 15;
+    this.exitX =
+      CANVAS_WIDTH - this.borderOffset - this.exitDiameter / 2 - exitMargin;
     this.exitY = this.borderOffset + this.exitDiameter / 2 + exitMargin;
   }
 
@@ -24,7 +25,10 @@ class Environment {
   }
 
   checkExitCollision(agent) {
-    return agent.distanceTo(this.exitX, this.exitY) <= agent.r + this.exitDiameter / 2;
+    return (
+      agent.distanceTo(this.exitX, this.exitY) <=
+      agent.r + this.exitDiameter / 2
+    );
   }
 
   displayWalkableArea() {
@@ -33,7 +37,15 @@ class Environment {
   }
 
   displayExit() {
+    push();
+    noStroke();
+
     fill(0);
     circle(this.exitX, this.exitY, this.exitDiameter);
+
+    fill(120);
+    circle(this.exitX, this.exitY, this.exitDiameter - 4);
+
+    pop();
   }
 }

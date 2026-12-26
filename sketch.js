@@ -5,8 +5,11 @@ const CANVAS_WIDTH = 600;
 const CANVAS_HEIGHT = 640;
 const STEP_LIMIT = 8000;
 const EPISODE_LIMIT = 1000;
+const STEPS_PER_FRAME = 10;
 
 let environment, ui, agent;
+let lastRenderedEpisode = 1;
+let simIsRunning = true;
 
 function setup() {
   environment = new Environment();
@@ -17,21 +20,33 @@ function setup() {
   );
   createCanvas(CANVAS_WIDTH, CANVAS_HEIGHT);
   background(180);
+  console.log("George is active.");
 }
 
 function draw() {
-  // Update simulation
+  for (let i = 0; i < STEPS_PER_FRAME; i++) {
+    simulationStep();
 
+    if (!simIsRunning) {
+      noLoop();
+      break;
+    }
+  }
+
+  renderSimulation();
+}
+
+function simulationStep() {
+  // Update simulation
   if (agent.isTerminated || agent.isTruncated) {
     agent.statusLog();
     if (agent.episode === EPISODE_LIMIT) {
-      noLoop();
+      simIsRunning = false;
     } else {
       agent.reset(
         environment.walkableAreaCenter,
         environment.walkableAreaCenter
       );
-      background(180);
     }
   } else {
     const previousDistance = agent.distanceTo(
@@ -41,17 +56,16 @@ function draw() {
 
     const currentState = agent.getState();
     const action = agent.selectAction(currentState);
-    // agent.getQValues(currentState);
+
     agent.update(action);
     const nextState = agent.getState();
-    // console.log(currentState, action, nextState);
 
     const currentDistance = agent.distanceTo(
       environment.exitX,
       environment.exitY
     );
     const reward = previousDistance - currentDistance;
-    
+
     agent.score += reward;
 
     if (environment.checkExitCollision(agent)) {
@@ -62,10 +76,17 @@ function draw() {
     } else if (agent.stepCounter >= STEP_LIMIT) {
       agent.isTruncated = true;
     }
-    
+
     if (!TEST_MODE) {
-    agent.learn(currentState, action, reward, nextState);
+      agent.learn(currentState, action, reward, nextState);
     }
+  }
+}
+
+function renderSimulation() {
+  if (agent.episode !== lastRenderedEpisode) {
+    background(180);
+    lastRenderedEpisode = agent.episode;
   }
 
   // Render environment and UI

@@ -14,6 +14,7 @@ class Agent {
     this.score = 0;
     this.episode = 1;
     this.stepCounter = 0;
+    this.epsilon = 0.1; // exploration rate
   }
 
   distanceTo(x, y) {
@@ -21,7 +22,22 @@ class Agent {
   }
 
   selectAction(state) {
-    return floor(random(4));
+    const randomExplore = random(1);
+    if (randomExplore < this.epsilon) {
+      return floor(random(4));
+    }
+
+    const qValues = this.getQValues(state);
+    const bestQValue = Math.max(...qValues);
+    const indexes = [];
+
+    for (let i = 0; i < qValues.length; i++) {
+      if (qValues[i] === bestQValue) {
+        indexes.push(i);
+      }
+    }
+
+    return random(indexes);
   }
 
   learn(currentState, action, reward, nextState) {
